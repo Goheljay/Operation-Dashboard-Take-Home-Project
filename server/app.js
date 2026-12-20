@@ -5,12 +5,19 @@ import express from 'express';
 import { clean } from './cleaning.js';
 import { computeSummary } from './summary.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const RELATIVE_DATA_PATH = path.resolve(__dirname, '../data/service-usage.json');
-const DEFAULT_DATA_PATH = fs.existsSync(RELATIVE_DATA_PATH)
-  ? RELATIVE_DATA_PATH
-  : path.resolve(process.cwd(), 'data/service-usage.json');
-const DIST_DIR = path.resolve(__dirname, '../dist');
+const CURRENT_DIR =
+  typeof import.meta !== 'undefined' && import.meta.url
+    ? path.dirname(fileURLToPath(import.meta.url))
+    : process.cwd();
+
+const DEFAULT_DATA_PATH =
+  [
+    path.resolve(CURRENT_DIR, '../data/service-usage.json'),
+    path.resolve(process.cwd(), 'data/service-usage.json'),
+  ].find((candidate) => fs.existsSync(candidate)) ??
+  path.resolve(process.cwd(), 'data/service-usage.json');
+
+const DIST_DIR = path.resolve(CURRENT_DIR, '../dist');
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function isValidDateParam(value) {
